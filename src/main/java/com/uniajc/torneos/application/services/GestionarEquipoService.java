@@ -1,0 +1,114 @@
+package com.uniajc.torneos.application.services;
+
+import com.uniajc.torneos.application.port.in.GestionarEquipoUseCase;
+import com.uniajc.torneos.application.port.out.EquipoRepositoryPort;
+import com.uniajc.torneos.application.port.out.JugadorRepositoryPort;
+import com.uniajc.torneos.application.port.out.PartidoRepositoryPort;
+import com.uniajc.torneos.domain.exception.RecursoNoEncontradoException;
+import com.uniajc.torneos.domain.exception.ReglaNegocioException;
+import com.uniajc.torneos.domain.model.Equipo;
+import com.uniajc.torneos.domain.model.Jugador;
+import com.uniajc.torneos.domain.model.enums.EstadoEquipo;
+import com.uniajc.torneos.domain.model.enums.EstadoJugador;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Transactional
+public class GestionarEquipoService implements GestionarEquipoUseCase {
+
+    private final EquipoRepositoryPort equipoRepository;
+    private final JugadorRepositoryPort jugadorRepository;
+    private final PartidoRepositoryPort partidoRepository;
+
+    public GestionarEquipoService(EquipoRepositoryPort equipoRepository,
+                                  JugadorRepositoryPort jugadorRepository,
+                                  PartidoRepositoryPort partidoRepository) {
+        this.equipoRepository = equipoRepository;
+        this.jugadorRepository = jugadorRepository;
+        this.partidoRepository = partidoRepository;
+    }
+
+    @Override
+    public Equipo crear(Equipo equipo) {
+        if (equipo.getCupoMaximoJugadores() == null || equipo.getCupoMaximoJugadores() <= 0) {
+            throw new ReglaNegocioException("El cupo máximo de jugadores debe ser mayor a cero.");
+        }
+        equipo.setEstado(EstadoEquipo.ACTIVO);
+        equipo.setFechaCreacion(LocalDateTime.now());
+        Equipo guardado = equipoRepository.save(equipo);
+        guardado.setCantidadIntegrantes(0);
+        return guardado;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Equipo> listar() {
+        List<Equipo> equipos = equipoRepository.findAll();
+        equipos.forEach(this::cargarCantidadIntegrantes);
+        return equipos;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Equipo obtenerPorId(Long id) {
+        Equipo equipo = equipoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Equipo con id " + id + " no encontrado."));
+        cargarCantidadIntegrantes(equipo);
+        return equipo;
+    }
+
+    @Override
+    public Equipo actualizar(Long id, Equipo equipoActualizado) {
+        Equipo equipo = obtenerPorId(id);
+        if (equipoActualizado.getCupoMaximoJugadores() != null && equipoActualizado.getCupoMaximoJugadores() <= 0) {
+            throw new ReglaNegocioException("El cupo máximo de jugadores debe ser mayor a cero.");
+        }
+
+        equipo.setNombre(equipoActualizado.getNombre());
+        equipo.setFacultadPrograma(equipoActualizado.getFacultadPrograma());
+        if (equipoActualizado.getCupoMaximoJugadores() != null) {
+            equipo.setCupoMaximoJugadores(equipoActualizado.getCupoMaximoJugadores());
+        }
+        if (equipoActualizado.getEstado() != null) {
+            equipo.setEstado(equipoActualizado.getEstado());
+        }
+
+        Equipo guardado = equipoRepository.save(equipo);
+        cargarCantidadIntegrantes(guardado);
+        return guardado;
+    }
+
+    private void cargarCantidadIntegrantes(Equipo equipo) {
+        if (equipo != null && equipo.getIdEquipo() != null) {
+            long totalActivos = jugadorRepository.countByEquipoIdAndEstado(equipo.getIdEquipo(), EstadoJugador.ACTIVO);
+            equipo.setCantidadIntegrantes((int) totalActivos);
+        }
+    }
+
+    @Override
+    public void eliminarOInactivar(Long id) {
+        Equipo equipo = obtenerPorId(id);
+        boolean tienePartidosJugados = partidoRepository.existsPlayedMatchesByEquipoId(id);
+
+        if (tienePartidosJugados) {
+            // Regla de Negocio 4: No se puede eliminar un Equipo con partidos ya JUGADO; solo se permite inactivar.
+            equipo.setEstado(EstadoEquipo.INACTIVO);
+            equipoRepository.save(equipo);
+        } else {
+            equipoRepository.deleteById(id);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Jugador> listarJugadoresPorEquipo(Long idEquipo) {
+        if (!equipoRepository.existsById(idEquipo)) {
+            throw new RecursoNoEncontradoException("Equipo con id " + idEquipo + " no encontrado.");
+        }
+        return jugadorRepository.findByEquipoId(idEquipo);
+    }
+}
