@@ -1,13 +1,13 @@
 spring:
   application:
-    name: torneos
+    name: torneosdeportivosuniversitarios
   datasource:
-    url: jdbc:postgresql://ep-fancy-wave-b7tjur6v-pooler.c-13.us-east-1.aws.neon.tech/neondb?sslmode=require
+    url: jdbc:postgresql://ep-fancy-wave-b7tjur6v-pooler.c-13.us-east-1.aws.neon.tech/neondb?sslmode=require&prepareThreshold=0
     username: neondb_owner
     password: npg_f7OuqwkjPHV5
     driver-class-name: org.postgresql.Driver
   jpa:
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
     hibernate:
       ddl-auto: update
     show-sql: true

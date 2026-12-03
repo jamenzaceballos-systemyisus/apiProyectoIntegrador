@@ -116,9 +116,21 @@ CREATE TABLE IF NOT EXISTS inscripcion_jugador (
     CONSTRAINT uq_jugador_torneo UNIQUE (id_jugador, id_torneo)
 );
 
+CREATE TABLE IF NOT EXISTS notificacion (
+    id_notificacion BIGSERIAL PRIMARY KEY,
+    tipo VARCHAR(50) NOT NULL,
+    titulo VARCHAR(150),
+    mensaje VARCHAR(500) NOT NULL,
+    destinatario VARCHAR(120) DEFAULT 'GENERAL',
+    leida BOOLEAN DEFAULT FALSE,
+    id_referencia BIGINT,
+    fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_jugador_equipo ON jugador(id_equipo);
 CREATE INDEX IF NOT EXISTS idx_partido_torneo ON partido(id_torneo);
 CREATE INDEX IF NOT EXISTS idx_partido_equipo_local ON partido(id_equipo_local);
 CREATE INDEX IF NOT EXISTS idx_partido_equipo_visitante ON partido(id_equipo_visitante);
 CREATE INDEX IF NOT EXISTS idx_inscripcion_jugador ON inscripcion_jugador(id_jugador);
 CREATE INDEX IF NOT EXISTS idx_inscripcion_torneo ON inscripcion_jugador(id_torneo);
+CREATE INDEX IF NOT EXISTS idx_notificacion_destinatario ON notificacion(destinatario);
