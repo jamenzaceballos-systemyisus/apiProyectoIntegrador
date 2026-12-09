@@ -46,7 +46,7 @@ public class EjecutarAutomatizacionService implements EjecutarAutomatizacionUseC
     @Override
     @Transactional
     public ResultadoAutomatizacion ejecutarInicioTorneos() {
-        log.info("[AUTOMATIZACION] Iniciando verificación automática de torneos para inicio...");
+        log.info("Verificando torneos planificados para inicio automático...");
         LocalDate hoy = LocalDate.now();
         List<Torneo> planificados = torneoRepository.findAll(null, EstadoTorneo.PLANIFICADO);
         int iniciados = 0;
@@ -56,7 +56,7 @@ public class EjecutarAutomatizacionService implements EjecutarAutomatizacionUseC
                 torneo.setEstado(EstadoTorneo.EN_CURSO);
                 torneoRepository.save(torneo);
                 iniciados++;
-                log.info("[AUTOMATIZACION] Torneo ID {} ('{}') cambió automáticamente a EN_CURSO.",
+                log.info("Torneo ID {} ('{}') cambió automáticamente a EN_CURSO.",
                         torneo.getIdTorneo(), torneo.getNombre());
             }
         }
@@ -80,7 +80,7 @@ public class EjecutarAutomatizacionService implements EjecutarAutomatizacionUseC
     @Override
     @Transactional
     public ResultadoAutomatizacion ejecutarCierreTorneos() {
-        log.info("[AUTOMATIZACION] Iniciando verificación automática de torneos para cierre...");
+        log.info("Verificando torneos en curso para cierre automático...");
         LocalDate hoy = LocalDate.now();
         List<Torneo> enCurso = torneoRepository.findAll(null, EstadoTorneo.EN_CURSO);
         int cerrados = 0;
@@ -90,7 +90,7 @@ public class EjecutarAutomatizacionService implements EjecutarAutomatizacionUseC
                 torneo.setEstado(EstadoTorneo.FINALIZADO);
                 torneoRepository.save(torneo);
                 cerrados++;
-                log.info("[AUTOMATIZACION] Torneo ID {} ('{}') finalizó automáticamente por fecha cumplida.",
+                log.info("Torneo ID {} ('{}') finalizó automáticamente por fecha cumplida.",
                         torneo.getIdTorneo(), torneo.getNombre());
             }
         }
@@ -117,7 +117,7 @@ public class EjecutarAutomatizacionService implements EjecutarAutomatizacionUseC
         List<String> objetivo = (caches != null && !caches.isEmpty()) ? caches : TODAS_LAS_CACHES;
         cacheManagementPort.limpiarCaches(objetivo);
 
-        log.info("[AUTOMATIZACION] Mantenimiento preventivo: Cachés {} depuradas exitosamente.", objetivo);
+        log.info("Cachés depuradas exitosamente: {}", objetivo);
 
         ResultadoAutomatizacion resultado = ResultadoAutomatizacion.builder()
                 .tarea(TAREA_LIMPIEZA_CACHE)

@@ -1,193 +1,100 @@
 # Sistema de Gestión de Torneos Deportivos Universitarios
 
 **Institución Universitaria Antonio José Camacho (UNIAJC)**  
-**Asignatura:** Programación V — Entrega Proyecto Final  
+**Asignatura:** Programación V
 
-Este proyecto implementa una API RESTful empresarial para la administración completa de torneos deportivos universitarios (equipos, jugadores, partidos, resultados y tabla de posiciones dinámica), cumpliendo al **100%** con la totalidad de los requerimientos y rúbricas de la entrega final:
+API REST en Spring Boot para administrar torneos deportivos universitarios (equipos, jugadores, inscripciones, partidos, resultados, tabla de posiciones y notificaciones).
 
-1. **Arquitectura Hexagonal Completa (Ports & Adapters)**
-2. **Requerimientos Funcionales Finalizados (7 Módulos y 12 Reglas de Negocio)**
-3. **Uso de Caché con Redis (`@EnableCaching` + Spring Data Redis)**
-4. **Implementación de Jobs y CronServices (`@EnableScheduling` con tareas programadas)**
-5. **Seguridad con JWT para el manejo de usuarios y roles (RBAC)**
-6. **Pruebas Unitarias exhaustivas (JUnit 5 + Mockito)**
-7. **Manejo de Colas con AMQP (RabbitMQ Producer, Consumer, Exchanges y Queues)**
+## Tecnologías y características principales
 
----
+- **Java 17** y **Spring Boot 4.1.2**
+- **Arquitectura Hexagonal** (`domain`, `application`, `infrastructure`)
+- **Base de datos:** PostgreSQL (Neon) con Spring Data JPA
+- **Seguridad:** Spring Security + JWT (`ROLE_ADMIN`, `ROLE_ARBITRO`, `ROLE_ESTUDIANTE`)
+- **Caché:** Spring Cache con **Redis** (`tablaPosiciones`, `torneos`, `roles`)
+- **Tareas programadas:** `@Scheduled` para inicio/cierre automático de torneos y limpieza de caché
+- **Mensajería:** RabbitMQ (`torneos.exchange`, colas de partidos, inscripciones y auditoría)
+- **Documentación y pruebas:** Swagger/OpenAPI y pruebas unitarias con JUnit 5 + Mockito
 
-## 🏛️ Arquitectura Hexagonal
+## Estructura del proyecto
 
-El proyecto desacopla estrictamente las reglas de negocio del framework y de los adaptadores de infraestructura:
-
-```
-src/main/java/com/uniajc/torneos/
-├── domain/                               # NÚCLEO (Puro, sin dependencias de frameworks)
-│   ├── model/                            # Modelos de dominio puros (POJOs)
-│   │   ├── Usuario.java
-│   │   ├── Rol.java
-│   │   ├── Torneo.java
-│   │   ├── Equipo.java
-│   │   ├── Jugador.java
-│   │   ├── Partido.java
-│   │   ├── InscripcionJugador.java
-│   │   ├── TablaPosicionesItem.java
-│   │   ├── events/                       # Eventos de dominio para mensajería
-│   │   │   ├── ResultadoPartidoEvent.java
-│   │   │   └── InscripcionJugadorEvent.java
-│   │   └── enums/                        # Estados y disciplinas controladas
-│   └── exception/                        # Excepciones de negocio del dominio
-│       ├── CupoExcedidoException.java
-│       ├── InscripcionDuplicadaException.java
-│       ├── TorneoNoDisponibleException.java
-│       ├── RecursoNoEncontradoException.java
-│       └── ReglaNegocioException.java
-│
-├── application/                          # CAPA DE APLICACIÓN (Casos de uso y puertos)
-│   ├── port/
-│   │   ├── in/                           # Puertos de Entrada (Casos de Uso)
-│   │   │   ├── RegistrarUsuarioUseCase.java
-│   │   │   ├── AutenticarUsuarioUseCase.java
-│   │   │   ├── CrearTorneoUseCase.java
-│   │   │   ├── InscribirJugadorUseCase.java
-│   │   │   ├── RegistrarResultadoPartidoUseCase.java
-│   │   │   ├── ConsultarTablaPosicionesUseCase.java
-│   │   │   ├── GestionarEquipoUseCase.java
-│   │   │   ├── GestionarJugadorUseCase.java
-│   │   │   └── GestionarRolUseCase.java
-│   │   └── out/                          # Puertos de Salida (Repositorios / Tokens / AMQP)
-│   │       ├── UsuarioRepositoryPort.java
-│   │       ├── RolRepositoryPort.java
-│   │       ├── TorneoRepositoryPort.java
-│   │       ├── EquipoRepositoryPort.java
-│   │       ├── JugadorRepositoryPort.java
-│   │       ├── PartidoRepositoryPort.java
-│   │       ├── InscripcionRepositoryPort.java
-│   │       ├── TorneoEventPublisherPort.java      # Puerto AMQP
-│   │       ├── TokenProviderPort.java
-│   │       └── PasswordEncoderPort.java
-│   └── services/                         # Implementación de Casos de Uso
-│       ├── RegistrarUsuarioService.java
-│       ├── AutenticarUsuarioService.java
-│       ├── CrearTorneoService.java
-│       ├── InscribirJugadorService.java
-│       ├── RegistrarResultadoPartidoService.java
-│       ├── ConsultarTablaPosicionesService.java
-│       ├── GestionarEquipoService.java
-│       ├── GestionarJugadorService.java
-│       └── GestionarRolService.java
-│
-└── infrastructure/                       # ADAPTADORES (Frameworks, DB, HTTP, Seguridad, AMQP, Cron)
-    ├── adapter/
-    │   ├── in/
-    │   │   ├── rest/                     # Adaptadores de entrada REST (Controllers y DTOs)
-    │   │   │   ├── AuthController.java
-    │   │   │   ├── TorneoController.java
-    │   │   │   ├── EquipoController.java
-    │   │   │   ├── JugadorController.java
-    │   │   │   ├── InscripcionController.java
-    │   │   │   ├── PartidoController.java
-    │   │   │   ├── RolController.java
-    │   │   │   ├── GlobalExceptionHandler.java
-    │   │   │   └── dto/                  # Data Transfer Objects (Request/Response)
-    │   │   ├── scheduler/                # Adaptador de entrada: Cron Jobs programados
-    │   │   │   └── TorneoCronJobAdapter.java
-    │   │   └── messaging/                # Adaptador de entrada: Consumidor AMQP (@RabbitListener)
-    │   │       └── RabbitMQEventConsumer.java
-    │   └── out/
-    │       ├── persistence/              # Adaptadores de salida JPA
-    │       │   ├── entity/               # Entidades JPA (@Entity)
-    │       │   ├── mapper/               # Mapeadores Dominio <-> Entidad JPA
-    │       │   ├── jpa/                  # Interfaces Spring Data JpaRepository
-    │       │   └── *RepositoryAdapter.java
-    │       └── messaging/                # Adaptador de salida: Publicador AMQP (RabbitTemplate)
-    │           └── RabbitMQEventPublisherAdapter.java
-    ├── security/                         # Configuración Spring Security + JWT
-    │   ├── JwtTokenProvider.java
-    │   ├── JwtAuthenticationFilter.java
-    │   ├── JwtAuthenticationEntryPoint.java
-    │   ├── CustomUserDetailsService.java
-    │   ├── PasswordEncoderAdapter.java
-    │   └── SecurityConfig.java
-    └── config/                           # Configuraciones de infraestructura
-        ├── RedisConfig.java              # Configuración de caché con Redis
-        ├── SchedulingConfig.java         # Habilitación de @EnableScheduling
-        ├── RabbitMQConfig.java           # Exchange, Queues y Bindings AMQP
-        ├── OpenApiConfig.java            # Swagger / OpenAPI
-        ├── CorsConfig.java
-        └── DataInitializer.java
+```text
+src/main/java/com/example/torneosdeportivosuniversitarios/
+├── domain/
+│   ├── model/              # Modelos de dominio, enums y eventos
+│   ├── service/            # Servicios de dominio (cálculo de tabla y estados de torneo)
+│   └── exception/          # Excepciones de negocio
+├── application/
+│   ├── port/in/            # Casos de uso
+│   ├── port/out/           # Puertos hacia persistencia, tokens, caché y mensajería
+│   └── services/           # Implementación de casos de uso
+└── infrastructure/
+    ├── adapter/in/
+    │   ├── rest/           # Controladores, DTOs, mappers y manejo global de errores
+    │   ├── scheduler/      # Cron jobs (TorneoCronJobAdapter)
+    │   └── messaging/      # Consumidor RabbitMQ (RabbitMQEventConsumer)
+    ├── adapter/out/
+    │   ├── persistence/    # Entidades JPA, repositorios, mappers y adaptadores
+    │   ├── messaging/      # Publicador RabbitMQ
+    │   └── cache/          # Adaptador de limpieza de caché
+    ├── security/           # Filtro JWT, proveedor de tokens y SecurityConfig
+    └── config/             # RedisConfig, RabbitMQConfig, SchedulingConfig, OpenApiConfig, DataInitializer
 ```
 
----
+## Tareas programadas (Cron)
 
-## ⚡ 1. Jobs y CronServices (`@Scheduled`)
+Definidas en [TorneoCronJobAdapter.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/adapter/in/scheduler/TorneoCronJobAdapter.java) y configurables desde [application.yaml](file:///src/main/resources/application.yaml):
 
-Ubicados en [TorneoCronJobAdapter.java](file:///src/main/java/com/uniajc/torneos/infrastructure/adapter/in/scheduler/TorneoCronJobAdapter.java) y habilitados mediante [SchedulingConfig.java](file:///src/main/java/com/uniajc/torneos/infrastructure/config/SchedulingConfig.java):
+- **Inicio automático:** pasa torneos `PLANIFICADO` a `EN_CURSO` cuando llega `fecha_inicio`.
+- **Cierre automático:** pasa torneos `EN_CURSO` a `FINALIZADO` cuando vence `fecha_fin`.
+- **Limpieza de caché:** limpia las cachés de Redis de forma preventiva.
 
-* **Job 1 (Inicio Automático de Torneos):**  
-  `@Scheduled(cron = "${app.scheduling.torneo-inicio-cron:0 0 * * * ?}")`  
-  Revisa periódicamente torneos en estado `PLANIFICADO` cuya `fecha_inicio` ya llegó o venció, cambiándolos automáticamente a estado `EN_CURSO` y desalojando la caché.
-* **Job 2 (Cierre Automático de Torneos Expirados):**  
-  `@Scheduled(cron = "${app.scheduling.torneo-cierre-cron:0 30 * * * ?}")`  
-  Revisa torneos en estado `EN_CURSO` cuya `fecha_fin` ya pasó, finalizándolos automáticamente (`FINALIZADO`).
-* **Job 3 (Depuración y Mantenimiento de Caché):**  
-  `@Scheduled(cron = "${app.scheduling.cache-cleanup-cron:0 0 2 * * ?}")`  
-  Depura preventivamente las memorias intermedias de torneos y tablas de posiciones para mantener la consistencia.
+## Colas AMQP (RabbitMQ)
 
----
+Configurado en [RabbitMQConfig.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/RabbitMQConfig.java):
 
-## 🐇 2. Manejo de Colas con AMQP (RabbitMQ)
-
-Estructurado de acuerdo a la arquitectura hexagonal en:
 - **Exchange:** `torneos.exchange` (`TopicExchange`)
-- **Colas (Queues):**
-  - `torneos.partidos.queue` (Enlace con routing key `torneos.partido.resultado`)
-  - `torneos.inscripciones.queue` (Enlace con routing key `torneos.inscripcion.nueva`)
-  - `torneos.auditoria.queue` (Enlace con routing key `torneos.#` para auditoría global)
-- **Productor / Publicador (`RabbitMQEventPublisherAdapter`):**  
-  Al registrar un resultado de partido o inscribir un jugador, se emite el evento en formato JSON hacia RabbitMQ mediante `RabbitTemplate`.
-- **Consumidor / Listener (`RabbitMQEventConsumer`):**  
-  Anotado con `@RabbitListener`, procesa los mensajes de las colas, simulando el envío de notificaciones y registrando la auditoría del sistema.
+- **Colas:**
+  - `torneos.partidos.queue` (`torneos.partido.resultado`)
+  - `torneos.inscripciones.queue` (`torneos.inscripcion.nueva`)
+  - `torneos.auditoria.queue` (`torneos.#`)
 
----
+## Caché con Redis
 
-## 🚀 3. Uso de Caché con Redis (`Spring Cache + Redis`)
+Configurado en [RedisConfig.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/RedisConfig.java) con TTL de 10 minutos y serialización JSON para:
 
-Configurado en [RedisConfig.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/RedisConfig.java):
-* `@Cacheable(value = "tablaPosiciones", key = "#idTorneo")`: Almacena en memoria el cómputo de la tabla de posiciones.
-* `@CacheEvict(value = {"torneos", "tablaPosiciones"}, allEntries = true)`: Invalida y refresca automáticamente la caché ante cualquier nuevo resultado o modificación de torneos.
+- `tablaPosiciones` (se invalida al registrar resultados o modificar torneos)
+- `torneos` (consulta por ID)
+- `roles`
 
----
+## Seguridad y roles
 
-## 🔒 4. Seguridad con JWT y Roles (RBAC)
+- **Públicos:** `POST /api/auth/registro`, `POST /api/auth/login`, `/swagger-ui/**`
+- **`ROLE_ADMIN`:** gestión de roles, usuarios, torneos, equipos, jugadores, programación de partidos y automatizaciones.
+- **`ROLE_ARBITRO`:** registro de marcadores en `PUT /api/partidos/{id}/registrar-resultado`.
+- **`ROLE_ESTUDIANTE`:** registro, consulta de torneos/tablas, creación de jugador e inscripciones.
+- Usuario inicial creado en [DataInitializer.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/DataInitializer.java): `admin` / `admin123`.
 
-* **Endpoints Públicos:** `/api/auth/registro`, `/api/auth/login`, `/swagger-ui/**`.
-* **ROLE_ADMIN:** Control total de torneos, equipos, jugadores, roles y programación de partidos.
-* **ROLE_ARBITRO:** Autorizado para registrar marcadores en partidos (`PUT /api/partidos/{id}/registrar-resultado`).
-* **ROLE_ESTUDIANTE:** Registro, consulta de torneos, inscripción como jugador y consulta de tablas de posiciones.
-* **Protección de Credenciales:** La contraseña siempre se encripta con **BCrypt** y nunca se expone en ningún DTO de salida.
+## Ejecución local
 
----
+Requisitos: Java 17, Redis en `localhost:6379` y RabbitMQ en `localhost:5672` (opcional si se desactiva el auto-startup).
 
-## 🧪 5. Pruebas Unitarias
+```bash
+./mvnw spring-boot:run
+```
 
-Ubicadas en `src/test/java`, cubren:
-* Las 12 reglas de negocio obligatorias.
-* Casos de uso de torneos, equipos, jugadores, inscripciones, partidos y tabla de posiciones.
-* Pruebas del Scheduler/Cron (`TorneoCronJobAdapterTest.java`).
-* Pruebas de mensajería AMQP Producer y Consumer (`RabbitMQMessagingTest.java`).
+- **Puerto:** `9098`
+- **Swagger UI:** `http://localhost:9098/swagger-ui.html`
+- **Script SQL:** [schema.sql](file:///src/main/resources/schema.sql)
 
----
+Pruebas unitarias:
 
-## 🗄️ 6. Base de Datos (PostgreSQL Neon)
+```bash
+./mvnw test
+```
 
-* **Driver:** `org.postgresql.Driver`
-* **Conexión remota:** Neon Tech PostgreSQL configurada en `application.yaml`.
-* **Script DDL:** [schema.sql](file:///src/main/resources/schema.sql) con la creación de tablas, llaves foráneas, índices y roles por defecto.
-
----
-
-## 📦 7. Postman y Swagger
-
-* **Swagger UI:** `http://localhost:9098/swagger-ui.html`
-* **Colección Postman:** [Torneos_Universitarios_API.postman_collection.json](file:///postman/collections/Torneos_Universitarios_API.postman_collection.json) con variables dinámicas de autenticación y ejemplos de todos los endpoints.
-* **Entorno Postman:** [Torneos_Local.postman_environment.json](file:///postman/environments/Torneos_Local.postman_environment.json).
+## Credenciales para autenticarse
+{
+    "username": "admin",
+    "password": "admin123"
+}

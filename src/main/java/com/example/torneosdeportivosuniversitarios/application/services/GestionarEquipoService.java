@@ -95,7 +95,7 @@ public class GestionarEquipoService implements GestionarEquipoUseCase {
         boolean tienePartidosJugados = partidoRepository.existsPlayedMatchesByEquipoId(id);
 
         if (tienePartidosJugados) {
-            // Regla de Negocio 4: No se puede eliminar un Equipo con partidos ya JUGADO; solo se permite inactivar.
+            // Si ya jugó partidos, solo se permite inactivar el equipo
             equipo.setEstado(EstadoEquipo.INACTIVO);
             equipoRepository.save(equipo);
         } else {

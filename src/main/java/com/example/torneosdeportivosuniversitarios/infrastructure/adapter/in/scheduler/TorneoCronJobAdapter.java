@@ -30,7 +30,7 @@ public class TorneoCronJobAdapter {
     }
 
     /**
-     * Cron Job: Limpieza periódica preventiva de cachés en memoria.
+     * Limpieza periódica preventiva de cachés.
      */
     @Scheduled(cron = "${app.scheduling.cache-cleanup-cron:0 0 2 * * ?}")
     public void limpiarCachePeriodicamente() {

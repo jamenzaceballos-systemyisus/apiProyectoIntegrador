@@ -47,14 +47,14 @@ public class SecurityConfig {
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Endpoints públicos (Registro y Login según especificación 5.1; Swagger/OpenAPI)
+                        // Endpoints públicos y documentación Swagger
                         .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
-                        // 5.1 /api/auth/me requiere autenticación con JWT
+                        // Perfil del usuario autenticado
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
 
-                        // 5.2 Roles y Usuarios
+                        // Roles y Usuarios
                         .requestMatchers("/api/roles/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/usuarios/**").hasAuthority("ROLE_ADMIN")
 
@@ -67,31 +67,31 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/notificaciones/**").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/notificaciones/**").authenticated()
 
-                        // 5.3 Torneos
+                        // Torneos
                         .requestMatchers(HttpMethod.POST, "/api/torneos").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/torneos/{id}").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/torneos/{id}/iniciar").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/torneos/{id}/cerrar").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/torneos/**").authenticated()
 
-                        // 5.4 Equipos
+                        // Equipos
                         .requestMatchers(HttpMethod.POST, "/api/equipos/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/equipos/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/equipos/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/equipos/**").authenticated()
 
-                        // 5.5 Jugadores
+                        // Jugadores
                         .requestMatchers(HttpMethod.POST, "/api/jugadores").hasAnyAuthority("ROLE_ADMIN", "ROLE_ESTUDIANTE")
                         .requestMatchers(HttpMethod.PUT, "/api/jugadores/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/jugadores/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/jugadores/**").authenticated()
 
-                        // 5.6 Inscripciones
+                        // Inscripciones
                         .requestMatchers(HttpMethod.POST, "/api/inscripciones").hasAnyAuthority("ROLE_ADMIN", "ROLE_ESTUDIANTE")
                         .requestMatchers(HttpMethod.PUT, "/api/inscripciones/{id}/retirar").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/inscripciones/**").authenticated()
 
-                        // 5.7 Partidos
+                        // Partidos
                         .requestMatchers(HttpMethod.POST, "/api/partidos").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/partidos/{id}/aplazar").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/partidos/{id}/registrar-resultado").hasAnyAuthority("ROLE_ADMIN", "ROLE_ARBITRO")

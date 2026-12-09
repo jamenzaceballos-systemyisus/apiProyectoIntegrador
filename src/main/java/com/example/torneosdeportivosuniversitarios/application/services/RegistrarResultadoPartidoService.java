@@ -89,7 +89,7 @@ public class RegistrarResultadoPartidoService implements RegistrarResultadoParti
         Torneo torneo = torneoRepository.findById(partido.getIdTorneo())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Torneo con id " + partido.getIdTorneo() + " no encontrado."));
 
-        // Regla de Negocio 3: No se puede registrar resultado de un Partido si el Torneo no está en estado EN_CURSO
+        // Solo se permite registrar resultados cuando el torneo está EN_CURSO
         if (torneo.getEstado() != EstadoTorneo.EN_CURSO) {
             throw new TorneoNoDisponibleException("No se puede registrar el resultado porque el torneo está en estado '" +
                     torneo.getEstado() + "'. Debe estar EN_CURSO.");
@@ -105,7 +105,7 @@ public class RegistrarResultadoPartidoService implements RegistrarResultadoParti
 
         Partido guardado = partidoRepository.save(partido);
 
-        // Publicar evento asíncrono en cola AMQP RabbitMQ
+        // Publicar evento asíncrono en RabbitMQ
         if (eventPublisher != null) {
             eventPublisher.publicarResultadoRegistrado(ResultadoPartidoEvent.builder()
                     .idPartido(guardado.getIdPartido())

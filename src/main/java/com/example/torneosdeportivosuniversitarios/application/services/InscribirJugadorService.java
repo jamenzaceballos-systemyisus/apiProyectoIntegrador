@@ -66,19 +66,19 @@ public class InscribirJugadorService implements InscribirJugadorUseCase {
             throw new TorneoNoDisponibleException("No es posible inscribir jugadores en un torneo finalizado.");
         }
 
-        // Regla de Negocio 1: Un jugador no puede inscribirse dos veces en el mismo torneo
+        // Evitar inscripción duplicada en el mismo torneo
         if (inscripcionRepository.existsByJugadorIdAndTorneoId(idJugador, idTorneo)) {
             throw new InscripcionDuplicadaException("El jugador ya se encuentra inscrito en este torneo.");
         }
 
-        // Regla de Negocio 2 y Especificación 5.6: Validar cupo del equipo en la inscripción
+        // Validar que el equipo no exceda su cupo máximo en este torneo
         long inscritosEquipo = inscripcionRepository.countInscritosByEquipoAndTorneo(jugador.getIdEquipo(), idTorneo);
         if (inscritosEquipo >= equipo.getCupoMaximoJugadores()) {
             throw new CupoExcedidoException("El equipo '" + equipo.getNombre() +
                     "' ha alcanzado su cupo máximo de " + equipo.getCupoMaximoJugadores() + " jugadores inscritos en este torneo.");
         }
 
-        // Regla de Negocio 6: El dorsal debe ser único dentro del mismo equipo y torneo
+        // El dorsal debe ser único dentro del mismo equipo y torneo
         if (dorsal == null || dorsal <= 0) {
             throw new ReglaNegocioException("El número de dorsal debe ser un entero positivo.");
         }
@@ -98,7 +98,7 @@ public class InscribirJugadorService implements InscribirJugadorUseCase {
 
         InscripcionJugador guardada = inscripcionRepository.save(inscripcion);
 
-        // Publicar evento en cola AMQP RabbitMQ
+        // Publicar evento asíncrono en RabbitMQ
         if (eventPublisher != null) {
             eventPublisher.publicarInscripcionRealizada(InscripcionJugadorEvent.builder()
                     .idInscripcion(guardada.getIdInscripcion())

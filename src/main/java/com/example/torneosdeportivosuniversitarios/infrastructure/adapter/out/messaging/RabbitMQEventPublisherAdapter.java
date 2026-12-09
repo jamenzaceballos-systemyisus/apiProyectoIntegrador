@@ -23,7 +23,7 @@ public class RabbitMQEventPublisherAdapter implements TorneoEventPublisherPort {
     @Override
     public void publicarResultadoRegistrado(ResultadoPartidoEvent event) {
         try {
-            log.info("[AMQP-PUBLISHER] Publicando evento ResultadoPartidoEvent en exchange '{}' con routingKey '{}': {}",
+            log.info("Publicando ResultadoPartidoEvent en exchange '{}' con routingKey '{}': {}",
                     RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY_PARTIDO_RESULTADO, event);
             rabbitTemplate.convertAndSend(
                     RabbitMQConfig.EXCHANGE_NAME,
@@ -31,14 +31,14 @@ public class RabbitMQEventPublisherAdapter implements TorneoEventPublisherPort {
                     event
             );
         } catch (Exception e) {
-            log.error("[AMQP-PUBLISHER] Error al enviar mensaje a RabbitMQ (ResultadoPartidoEvent): {}", e.getMessage());
+            log.error("Error al enviar ResultadoPartidoEvent a RabbitMQ: {}", e.getMessage());
         }
     }
 
     @Override
     public void publicarInscripcionRealizada(InscripcionJugadorEvent event) {
         try {
-            log.info("[AMQP-PUBLISHER] Publicando evento InscripcionJugadorEvent en exchange '{}' con routingKey '{}': {}",
+            log.info("Publicando InscripcionJugadorEvent en exchange '{}' con routingKey '{}': {}",
                     RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY_INSCRIPCION_NUEVA, event);
             rabbitTemplate.convertAndSend(
                     RabbitMQConfig.EXCHANGE_NAME,
@@ -46,7 +46,7 @@ public class RabbitMQEventPublisherAdapter implements TorneoEventPublisherPort {
                     event
             );
         } catch (Exception e) {
-            log.error("[AMQP-PUBLISHER] Error al enviar mensaje a RabbitMQ (InscripcionJugadorEvent): {}", e.getMessage());
+            log.error("Error al enviar InscripcionJugadorEvent a RabbitMQ: {}", e.getMessage());
         }
     }
 }

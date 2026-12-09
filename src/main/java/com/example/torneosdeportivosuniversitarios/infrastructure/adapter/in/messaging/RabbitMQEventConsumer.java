@@ -28,7 +28,7 @@ public class RabbitMQEventConsumer {
      */
     @RabbitListener(queues = RabbitMQConfig.QUEUE_PARTIDOS)
     public void consumirResultadoPartido(ResultadoPartidoEvent event) {
-        log.info("[AMQP-CONSUMER] <<< Mensaje recibido de la cola '{}': Resultado registrado para Partido ID {} (Torneo ID {}). Marcador: {} - {}",
+        log.info("Mensaje recibido en cola '{}': resultado partido ID {} (torneo ID {}), marcador {} - {}",
                 RabbitMQConfig.QUEUE_PARTIDOS,
                 event.getIdPartido(),
                 event.getIdTorneo(),
@@ -51,7 +51,7 @@ public class RabbitMQEventConsumer {
      */
     @RabbitListener(queues = RabbitMQConfig.QUEUE_INSCRIPCIONES)
     public void consumirInscripcionJugador(InscripcionJugadorEvent event) {
-        log.info("[AMQP-CONSUMER] <<< Mensaje recibido de la cola '{}': Inscripción ID {} - Jugador ID {} inscrito en Torneo ID {} con dorsal #{}",
+        log.info("Mensaje recibido en cola '{}': inscripción ID {} (jugador ID {}, torneo ID {}, dorsal #{})",
                 RabbitMQConfig.QUEUE_INSCRIPCIONES,
                 event.getIdInscripcion(),
                 event.getIdJugador(),
@@ -73,7 +73,7 @@ public class RabbitMQEventConsumer {
      */
     @RabbitListener(queues = RabbitMQConfig.QUEUE_AUDITORIA)
     public void consumirAuditoria(Object event) {
-        log.info("[AMQP-AUDITORIA] <<< Evento auditado en cola '{}': {}",
+        log.info("Evento auditado en cola '{}': {}",
                 RabbitMQConfig.QUEUE_AUDITORIA, event);
 
         gestionarNotificacionUseCase.registrar(Notificacion.builder()

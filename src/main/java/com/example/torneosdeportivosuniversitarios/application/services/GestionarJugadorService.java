@@ -46,7 +46,7 @@ public class GestionarJugadorService implements GestionarJugadorUseCase {
             throw new ReglaNegocioException("Ya existe un jugador registrado con la cédula " + jugador.getCedula());
         }
 
-        // Regla de Negocio 2: Un equipo no puede exceder su cupo_maximo_jugadores
+        // Validar cupo máximo de jugadores activos del equipo
         long totalActivos = jugadorRepository.countByEquipoIdAndEstado(equipo.getIdEquipo(), EstadoJugador.ACTIVO);
         if (totalActivos >= equipo.getCupoMaximoJugadores()) {
             throw new CupoExcedidoException("El equipo '" + equipo.getNombre() +
