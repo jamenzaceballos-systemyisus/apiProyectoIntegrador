@@ -3,7 +3,7 @@
 **Institución Universitaria Antonio José Camacho (UNIAJC)**  
 **Asignatura:** Programación V
 
-API REST en Spring Boot para administrar torneos deportivos universitarios (equipos, jugadores, inscripciones, partidos, resultados, tabla de posiciones y notificaciones).
+API REST en Spring Boot para administrar torneos deportivos universitarios (equipos, jugadores, inscripciones, partidos, resultados, y tabla de posiciones).
 
 ## Tecnologías y características principales
 

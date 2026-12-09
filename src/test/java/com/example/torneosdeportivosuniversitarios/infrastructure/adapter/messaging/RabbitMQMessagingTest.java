@@ -1,7 +1,5 @@
 package com.example.torneosdeportivosuniversitarios.infrastructure.adapter.messaging;
 
-import com.example.torneosdeportivosuniversitarios.application.port.in.GestionarNotificacionUseCase;
-import com.example.torneosdeportivosuniversitarios.domain.model.Notificacion;
 import com.example.torneosdeportivosuniversitarios.domain.model.events.InscripcionJugadorEvent;
 import com.example.torneosdeportivosuniversitarios.domain.model.events.ResultadoPartidoEvent;
 import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.messaging.RabbitMQEventConsumer;
@@ -17,7 +15,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import java.time.LocalDateTime;
 
-import static org.mockito.ArgumentMatchers.any;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -28,14 +26,10 @@ class RabbitMQMessagingTest {
     @Mock
     private RabbitTemplate rabbitTemplate;
 
-    @Mock
-    private GestionarNotificacionUseCase gestionarNotificacionUseCase;
-
     @InjectMocks
     private RabbitMQEventPublisherAdapter publisherAdapter;
 
-    @InjectMocks
-    private RabbitMQEventConsumer consumer;
+    private final RabbitMQEventConsumer consumer = new RabbitMQEventConsumer();
 
     @Test
     @DisplayName("AMQP Publisher: Publica evento ResultadoPartidoEvent en exchange y routingKey correctos")
@@ -80,7 +74,7 @@ class RabbitMQMessagingTest {
     }
 
     @Test
-    @DisplayName("AMQP Consumer: Procesa mensajes recibidos y registra las notificaciones correspondientes")
+    @DisplayName("AMQP Consumer: Procesa mensajes recibidos sin errores")
     void testConsumerProcesaEventos() {
         ResultadoPartidoEvent resultadoEvent = ResultadoPartidoEvent.builder()
                 .idPartido(1L)
@@ -98,10 +92,10 @@ class RabbitMQMessagingTest {
                 .dorsal(10)
                 .build();
 
-        consumer.consumirResultadoPartido(resultadoEvent);
-        consumer.consumirInscripcionJugador(inscripcionEvent);
-        consumer.consumirAuditoria(resultadoEvent);
-
-        verify(gestionarNotificacionUseCase, times(3)).registrar(any(Notificacion.class));
+        assertDoesNotThrow(() -> {
+            consumer.consumirResultadoPartido(resultadoEvent);
+            consumer.consumirInscripcionJugador(inscripcionEvent);
+            consumer.consumirAuditoria(resultadoEvent);
+        });
     }
 }

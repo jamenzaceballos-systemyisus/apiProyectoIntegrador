@@ -61,12 +61,6 @@ public class SecurityConfig {
                         // Automatizaciones (Cron Jobs y Caché)
                         .requestMatchers("/api/automatizaciones/**").hasAuthority("ROLE_ADMIN")
 
-                        // Notificaciones
-                        .requestMatchers(HttpMethod.POST, "/api/notificaciones/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/notificaciones/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/notificaciones/**").authenticated()
-                        .requestMatchers(HttpMethod.PATCH, "/api/notificaciones/**").authenticated()
-
                         // Torneos
                         .requestMatchers(HttpMethod.POST, "/api/torneos").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/torneos/{id}").hasAuthority("ROLE_ADMIN")
