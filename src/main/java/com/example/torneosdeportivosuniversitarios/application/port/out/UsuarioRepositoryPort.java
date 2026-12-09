@@ -12,6 +12,7 @@ public interface UsuarioRepositoryPort {
     Usuario save(Usuario usuario);
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
+    boolean existsByIdJugador(Long idJugador);
     List<Usuario> findAll();
     void deleteById(Long id);
 }

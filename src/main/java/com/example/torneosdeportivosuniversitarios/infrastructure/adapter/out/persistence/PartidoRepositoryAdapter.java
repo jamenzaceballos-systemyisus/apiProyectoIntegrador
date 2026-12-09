@@ -52,6 +52,11 @@ public class PartidoRepositoryAdapter implements PartidoRepositoryPort {
     }
 
     @Override
+    public boolean existsMatchesByEquipoId(Long idEquipo) {
+        return partidoJpaRepository.existsMatchesByEquipoId(idEquipo);
+    }
+
+    @Override
     public Partido save(Partido partido) {
         PartidoEntity entity = PartidoPersistenceMapper.toEntity(partido);
         PartidoEntity saved = partidoJpaRepository.save(entity);

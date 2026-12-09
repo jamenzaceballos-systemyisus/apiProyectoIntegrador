@@ -52,6 +52,11 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
     }
 
     @Override
+    public boolean existsByIdJugador(Long idJugador) {
+        return usuarioJpaRepository.existsByIdJugador(idJugador);
+    }
+
+    @Override
     public List<Usuario> findAll() {
         return usuarioJpaRepository.findAll().stream()
                 .map(UsuarioPersistenceMapper::toDomain)

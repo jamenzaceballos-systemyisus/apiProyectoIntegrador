@@ -42,7 +42,9 @@ public class AuthController {
     @PostMapping("/registro")
     public ResponseEntity<UsuarioResponseDTO> registrar(@Valid @RequestBody UsuarioRequestDTO request) {
         Usuario usuario = usuarioRestMapper.toDomain(request);
-        Usuario registrado = registrarUsuarioUseCase.registrar(usuario, request.getIdRol(), request.getIdJugador());
+        boolean solicitanteEsAdmin = authenticatedUserSupport.hasAuthority("ROLE_ADMIN");
+        Usuario registrado = registrarUsuarioUseCase.registrar(
+                usuario, request.getIdRol(), request.getIdJugador(), solicitanteEsAdmin);
         return apiResponseSupport.created(usuarioRestMapper.toResponse(registrado));
     }
 

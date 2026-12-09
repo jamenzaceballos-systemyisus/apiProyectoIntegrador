@@ -2,8 +2,6 @@ package com.example.torneosdeportivosuniversitarios.application.services;
 
 import com.example.torneosdeportivosuniversitarios.application.port.in.CrearTorneoUseCase;
 import com.example.torneosdeportivosuniversitarios.application.port.out.TorneoRepositoryPort;
-import com.example.torneosdeportivosuniversitarios.domain.exception.RecursoNoEncontradoException;
-import com.example.torneosdeportivosuniversitarios.domain.exception.ReglaNegocioException;
 import com.example.torneosdeportivosuniversitarios.domain.model.Torneo;
 import com.example.torneosdeportivosuniversitarios.domain.model.enums.DisciplinaTorneo;
 import com.example.torneosdeportivosuniversitarios.domain.model.enums.EstadoTorneo;
@@ -14,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 @Transactional
@@ -45,7 +44,7 @@ public class CrearTorneoService implements CrearTorneoUseCase {
     @Cacheable(value = "torneos", key = "#id")
     public Torneo obtenerPorId(Long id) {
         return torneoRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Torneo con id " + id + " no encontrado."));
+                .orElseThrow(() -> new NoSuchElementException("Torneo con id " + id + " no encontrado."));
     }
 
     @Override
@@ -53,7 +52,7 @@ public class CrearTorneoService implements CrearTorneoUseCase {
     public Torneo actualizar(Long id, Torneo torneoActualizado) {
         Torneo torneo = obtenerPorId(id);
         if (torneo.getEstado() == EstadoTorneo.FINALIZADO) {
-            throw new ReglaNegocioException("No se puede editar un torneo que ya se encuentra finalizado.");
+            throw new IllegalStateException("No se puede editar un torneo que ya se encuentra finalizado.");
         }
 
         validarTorneo(torneoActualizado);
@@ -71,7 +70,7 @@ public class CrearTorneoService implements CrearTorneoUseCase {
     public Torneo iniciar(Long id) {
         Torneo torneo = obtenerPorId(id);
         if (torneo.getEstado() == EstadoTorneo.FINALIZADO) {
-            throw new ReglaNegocioException("No se puede iniciar un torneo que ya ha sido finalizado.");
+            throw new IllegalStateException("No se puede iniciar un torneo que ya ha sido finalizado.");
         }
         torneo.setEstado(EstadoTorneo.EN_CURSO);
         return torneoRepository.save(torneo);
@@ -87,13 +86,13 @@ public class CrearTorneoService implements CrearTorneoUseCase {
 
     private void validarTorneo(Torneo torneo) {
         if (!DisciplinaTorneo.esValida(torneo.getDisciplina())) {
-            throw new ReglaNegocioException("Disciplina inválida: '" + torneo.getDisciplina() +
+            throw new IllegalStateException("Disciplina inválida: '" + torneo.getDisciplina() +
                     "'. Disciplinas permitidas: " + DisciplinaTorneo.getDisciplinasPermitidas());
         }
 
         if (torneo.getFechaFin() == null || torneo.getFechaInicio() == null ||
                 !torneo.getFechaFin().isAfter(torneo.getFechaInicio())) {
-            throw new ReglaNegocioException("La fecha de fin debe ser posterior a la fecha de inicio.");
+            throw new IllegalStateException("La fecha de fin debe ser posterior a la fecha de inicio.");
         }
     }
 }

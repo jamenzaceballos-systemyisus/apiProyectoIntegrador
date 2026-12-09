@@ -70,9 +70,10 @@ Configurado en [RedisConfig.java](file:///src/main/java/com/example/torneosdepor
 ## Seguridad y roles
 
 - **Públicos:** `POST /api/auth/registro`, `POST /api/auth/login`, `/swagger-ui/**`
-- **`ROLE_ADMIN`:** gestión de roles, usuarios, torneos, equipos, jugadores, programación de partidos y automatizaciones.
+  - El registro público siempre crea usuarios con `ROLE_ESTUDIANTE`. Solo un ADMIN autenticado (enviando su JWT) puede registrar usuarios con otro rol (por ejemplo, árbitros) o vincularlos a un jugador existente.
+- **`ROLE_ADMIN`:** gestión de roles, torneos, equipos, jugadores, programación de partidos y automatizaciones.
 - **`ROLE_ARBITRO`:** registro de marcadores en `PUT /api/partidos/{id}/registrar-resultado`.
-- **`ROLE_ESTUDIANTE`:** registro, consulta de torneos/tablas, creación de jugador e inscripciones.
+- **`ROLE_ESTUDIANTE`:** registro, consulta de torneos/tablas, creación de **su propio** jugador (queda vinculado a su cuenta; solo uno) e inscripción **de ese jugador** en torneos.
 - Usuario inicial creado en [DataInitializer.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/DataInitializer.java): `admin` / `admin123`.
 
 ## Ejecución local

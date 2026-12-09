@@ -2,8 +2,6 @@ package com.example.torneosdeportivosuniversitarios.application.services;
 
 import com.example.torneosdeportivosuniversitarios.application.port.in.GestionarRolUseCase;
 import com.example.torneosdeportivosuniversitarios.application.port.out.RolRepositoryPort;
-import com.example.torneosdeportivosuniversitarios.domain.exception.RecursoNoEncontradoException;
-import com.example.torneosdeportivosuniversitarios.domain.exception.ReglaNegocioException;
 import com.example.torneosdeportivosuniversitarios.domain.model.Rol;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -11,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 @Transactional
@@ -26,7 +25,7 @@ public class GestionarRolService implements GestionarRolUseCase {
     @CacheEvict(value = "roles", allEntries = true)
     public Rol crear(Rol rol) {
         if (rolRepository.findByNombre(rol.getNombre()).isPresent()) {
-            throw new ReglaNegocioException("El rol '" + rol.getNombre() + "' ya existe.");
+            throw new IllegalStateException("El rol '" + rol.getNombre() + "' ya existe.");
         }
         return rolRepository.save(rol);
     }
@@ -43,7 +42,7 @@ public class GestionarRolService implements GestionarRolUseCase {
     @Cacheable(value = "roles", key = "#id")
     public Rol obtenerPorId(Long id) {
         return rolRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Rol con id " + id + " no encontrado."));
+                .orElseThrow(() -> new NoSuchElementException("Rol con id " + id + " no encontrado."));
     }
 
     @Override
@@ -59,7 +58,7 @@ public class GestionarRolService implements GestionarRolUseCase {
     @CacheEvict(value = "roles", allEntries = true)
     public void eliminar(Long id) {
         if (!rolRepository.findById(id).isPresent()) {
-            throw new RecursoNoEncontradoException("Rol con id " + id + " no encontrado.");
+            throw new NoSuchElementException("Rol con id " + id + " no encontrado.");
         }
         rolRepository.deleteById(id);
     }

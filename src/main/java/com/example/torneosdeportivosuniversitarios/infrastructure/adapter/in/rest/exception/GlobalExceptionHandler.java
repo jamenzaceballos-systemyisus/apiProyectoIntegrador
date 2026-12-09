@@ -2,8 +2,7 @@ package com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.re
 
 import com.example.torneosdeportivosuniversitarios.domain.exception.CupoExcedidoException;
 import com.example.torneosdeportivosuniversitarios.domain.exception.InscripcionDuplicadaException;
-import com.example.torneosdeportivosuniversitarios.domain.exception.RecursoNoEncontradoException;
-import com.example.torneosdeportivosuniversitarios.domain.exception.ReglaNegocioException;
+import org.springframework.dao.DataIntegrityViolationException;
 import com.example.torneosdeportivosuniversitarios.domain.exception.TorneoNoDisponibleException;
 import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.dto.ErrorResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,12 +18,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(RecursoNoEncontradoException.class)
-    public ResponseEntity<ErrorResponseDTO> handleRecursoNoEncontrado(RecursoNoEncontradoException ex, HttpServletRequest request) {
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<ErrorResponseDTO> handleNoEncontrado(NoSuchElementException ex, HttpServletRequest request) {
         return buildErrorResponse(HttpStatus.NOT_FOUND, "Recurso no encontrado", ex.getMessage(), request.getRequestURI(), null);
     }
 
@@ -43,9 +43,16 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.BAD_REQUEST, "Torneo no disponible", ex.getMessage(), request.getRequestURI(), null);
     }
 
-    @ExceptionHandler(ReglaNegocioException.class)
-    public ResponseEntity<ErrorResponseDTO> handleReglaNegocio(ReglaNegocioException ex, HttpServletRequest request) {
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponseDTO> handleReglaNegocio(IllegalStateException ex, HttpServletRequest request) {
         return buildErrorResponse(HttpStatus.BAD_REQUEST, "Violación de regla de negocio", ex.getMessage(), request.getRequestURI(), null);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.CONFLICT, "Conflicto de integridad de datos",
+                "La operación viola una restricción de la base de datos (por ejemplo, el registro tiene datos relacionados).",
+                request.getRequestURI(), null);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

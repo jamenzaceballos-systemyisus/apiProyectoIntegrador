@@ -2,7 +2,6 @@ package com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.re
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,8 +26,9 @@ public class UsuarioRequestDTO {
     @Size(min = 6, message = "El password debe tener al menos 6 caracteres")
     private String password;
 
-    @NotNull(message = "El id_rol es obligatorio")
+    /** Opcional. Solo un ADMIN autenticado puede asignar un rol distinto a ROLE_ESTUDIANTE. */
     private Long idRol;
 
+    /** Opcional. Solo un ADMIN autenticado puede vincular un jugador existente. */
     private Long idJugador;
 }

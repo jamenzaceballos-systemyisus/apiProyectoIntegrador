@@ -5,9 +5,10 @@ import com.example.torneosdeportivosuniversitarios.application.port.out.Inscripc
 import com.example.torneosdeportivosuniversitarios.application.port.out.JugadorRepositoryPort;
 import com.example.torneosdeportivosuniversitarios.application.port.out.TorneoRepositoryPort;
 import com.example.torneosdeportivosuniversitarios.application.port.out.TorneoEventPublisherPort;
+import com.example.torneosdeportivosuniversitarios.application.port.out.UsuarioRepositoryPort;
+import com.example.torneosdeportivosuniversitarios.domain.model.Usuario;
 import com.example.torneosdeportivosuniversitarios.domain.exception.CupoExcedidoException;
 import com.example.torneosdeportivosuniversitarios.domain.exception.InscripcionDuplicadaException;
-import com.example.torneosdeportivosuniversitarios.domain.exception.ReglaNegocioException;
 import com.example.torneosdeportivosuniversitarios.domain.exception.TorneoNoDisponibleException;
 import com.example.torneosdeportivosuniversitarios.domain.model.Equipo;
 import com.example.torneosdeportivosuniversitarios.domain.model.InscripcionJugador;
@@ -48,6 +49,9 @@ class InscribirJugadorServiceTest {
 
     @Mock
     private TorneoEventPublisherPort eventPublisher;
+
+    @Mock
+    private UsuarioRepositoryPort usuarioRepository;
 
     @InjectMocks
     private InscribirJugadorService inscripcionService;
@@ -121,7 +125,7 @@ class InscribirJugadorServiceTest {
         when(inscripcionRepository.countInscritosByEquipoAndTorneo(10L, 100L)).thenReturn(5L);
         when(inscripcionRepository.existsDorsalInEquipoAndTorneo(10L, 100L, 10)).thenReturn(true);
 
-        assertThrows(ReglaNegocioException.class, () ->
+        assertThrows(IllegalStateException.class, () ->
                 inscripcionService.inscribir(1L, 100L, 10));
 
         verify(inscripcionRepository, never()).save(any());
@@ -160,5 +164,29 @@ class InscribirJugadorServiceTest {
 
         assertThrows(TorneoNoDisponibleException.class, () ->
                 inscripcionService.inscribir(1L, 100L, 10));
+    }
+
+    @Test
+    @DisplayName("Regla 11: un ESTUDIANTE no puede inscribir a un jugador que no es el suyo")
+    void testEstudianteNoPuedeInscribirAOtroJugador() {
+        Usuario usuario = Usuario.builder().username("est1").idJugador(2L).build();
+        when(usuarioRepository.findByUsername("est1")).thenReturn(Optional.of(usuario));
+
+        assertThrows(IllegalStateException.class, () ->
+                inscripcionService.inscribirComoUsuario(1L, 100L, 10, "est1"));
+
+        verify(inscripcionRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Regla 11: un ESTUDIANTE sin jugador vinculado no puede inscribirse")
+    void testEstudianteSinJugadorNoPuedeInscribirse() {
+        Usuario usuario = Usuario.builder().username("est1").build();
+        when(usuarioRepository.findByUsername("est1")).thenReturn(Optional.of(usuario));
+
+        assertThrows(IllegalStateException.class, () ->
+                inscripcionService.inscribirComoUsuario(1L, 100L, 10, "est1"));
+
+        verify(inscripcionRepository, never()).save(any());
     }
 }

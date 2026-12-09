@@ -8,6 +8,7 @@ import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.res
 import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.mapper.InscripcionRestMapper;
 import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.mapper.JugadorRestMapper;
 import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.support.ApiResponseSupport;
+import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.support.AuthenticatedUserSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -24,20 +25,27 @@ public class JugadorController {
     private final JugadorRestMapper jugadorRestMapper;
     private final InscripcionRestMapper inscripcionRestMapper;
     private final ApiResponseSupport apiResponseSupport;
+    private final AuthenticatedUserSupport authenticatedUserSupport;
 
     public JugadorController(GestionarJugadorUseCase gestionarJugadorUseCase,
                              JugadorRestMapper jugadorRestMapper,
                              InscripcionRestMapper inscripcionRestMapper,
-                             ApiResponseSupport apiResponseSupport) {
+                             ApiResponseSupport apiResponseSupport,
+                             AuthenticatedUserSupport authenticatedUserSupport) {
         this.gestionarJugadorUseCase = gestionarJugadorUseCase;
         this.jugadorRestMapper = jugadorRestMapper;
         this.inscripcionRestMapper = inscripcionRestMapper;
         this.apiResponseSupport = apiResponseSupport;
+        this.authenticatedUserSupport = authenticatedUserSupport;
     }
 
     @PostMapping
     public ResponseEntity<JugadorResponseDTO> crear(@Valid @RequestBody JugadorRequestDTO request) {
-        Jugador creado = gestionarJugadorUseCase.crear(jugadorRestMapper.toDomain(request));
+        Jugador jugador = jugadorRestMapper.toDomain(request);
+        // ADMIN crea cualquier jugador; ESTUDIANTE crea su propio jugador y queda vinculado a su cuenta
+        Jugador creado = authenticatedUserSupport.hasAuthority("ROLE_ADMIN")
+                ? gestionarJugadorUseCase.crear(jugador)
+                : gestionarJugadorUseCase.crearParaUsuario(jugador, authenticatedUserSupport.getCurrentUsername());
         return apiResponseSupport.created(jugadorRestMapper.toResponse(creado));
     }
 

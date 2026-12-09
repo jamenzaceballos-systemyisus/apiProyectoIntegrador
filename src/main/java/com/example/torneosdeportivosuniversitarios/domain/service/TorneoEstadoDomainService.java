@@ -1,6 +1,5 @@
 package com.example.torneosdeportivosuniversitarios.domain.service;
 
-import com.example.torneosdeportivosuniversitarios.domain.exception.ReglaNegocioException;
 import com.example.torneosdeportivosuniversitarios.domain.model.Torneo;
 import com.example.torneosdeportivosuniversitarios.domain.model.enums.EstadoTorneo;
 
@@ -31,10 +30,10 @@ public class TorneoEstadoDomainService {
 
     public void validarRangoFechas(LocalDate fechaInicio, LocalDate fechaFin) {
         if (fechaInicio == null || fechaFin == null) {
-            throw new ReglaNegocioException("Las fechas de inicio y fin del torneo son obligatorias.");
+            throw new IllegalStateException("Las fechas de inicio y fin del torneo son obligatorias.");
         }
         if (fechaFin.isBefore(fechaInicio)) {
-            throw new ReglaNegocioException("La fecha de fin del torneo no puede ser anterior a la fecha de inicio.");
+            throw new IllegalStateException("La fecha de fin del torneo no puede ser anterior a la fecha de inicio.");
         }
     }
 }

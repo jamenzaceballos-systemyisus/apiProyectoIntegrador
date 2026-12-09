@@ -17,4 +17,8 @@ public interface PartidoJpaRepository extends JpaRepository<PartidoEntity, Long>
            "(p.idEquipoLocal = :idEquipo OR p.idEquipoVisitante = :idEquipo) AND " +
            "p.estado = 'JUGADO'")
     boolean existsPlayedMatchesByEquipoId(@Param("idEquipo") Long idEquipo);
+
+    @Query("SELECT COUNT(p) > 0 FROM PartidoEntity p WHERE " +
+           "p.idEquipoLocal = :idEquipo OR p.idEquipoVisitante = :idEquipo")
+    boolean existsMatchesByEquipoId(@Param("idEquipo") Long idEquipo);
 }

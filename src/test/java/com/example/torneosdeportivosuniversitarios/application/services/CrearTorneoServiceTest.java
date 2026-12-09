@@ -1,7 +1,6 @@
 package com.example.torneosdeportivosuniversitarios.application.services;
 
 import com.example.torneosdeportivosuniversitarios.application.port.out.TorneoRepositoryPort;
-import com.example.torneosdeportivosuniversitarios.domain.exception.ReglaNegocioException;
 import com.example.torneosdeportivosuniversitarios.domain.model.Torneo;
 import com.example.torneosdeportivosuniversitarios.domain.model.enums.EstadoTorneo;
 import org.junit.jupiter.api.DisplayName;
@@ -36,7 +35,7 @@ class CrearTorneoServiceTest {
                 .fechaFin(LocalDate.now().plusDays(10))
                 .build();
 
-        assertThrows(ReglaNegocioException.class, () -> torneoService.crear(torneo));
+        assertThrows(IllegalStateException.class, () -> torneoService.crear(torneo));
         verify(torneoRepository, never()).save(any());
     }
 
@@ -74,7 +73,7 @@ class CrearTorneoServiceTest {
                 .fechaFin(LocalDate.now().plusDays(5))
                 .build();
 
-        assertThrows(ReglaNegocioException.class, () -> torneoService.crear(torneo));
+        assertThrows(IllegalStateException.class, () -> torneoService.crear(torneo));
         verify(torneoRepository, never()).save(any());
     }
 }

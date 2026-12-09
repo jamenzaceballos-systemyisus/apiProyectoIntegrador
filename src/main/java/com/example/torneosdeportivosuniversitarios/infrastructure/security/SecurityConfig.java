@@ -54,9 +54,8 @@ public class SecurityConfig {
                         // Perfil del usuario autenticado
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
 
-                        // Roles y Usuarios
+                        // Roles
                         .requestMatchers("/api/roles/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("/api/usuarios/**").hasAuthority("ROLE_ADMIN")
 
                         // Automatizaciones (Cron Jobs y Caché)
                         .requestMatchers("/api/automatizaciones/**").hasAuthority("ROLE_ADMIN")

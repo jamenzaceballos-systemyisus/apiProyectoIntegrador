@@ -11,5 +11,6 @@ public interface PartidoRepositoryPort {
     List<Partido> findAll(Long idTorneo, Long idEquipo, EstadoPartido estado);
     List<Partido> findByTorneoIdAndEstado(Long idTorneo, EstadoPartido estado);
     boolean existsPlayedMatchesByEquipoId(Long idEquipo);
+    boolean existsMatchesByEquipoId(Long idEquipo);
     Partido save(Partido partido);
 }

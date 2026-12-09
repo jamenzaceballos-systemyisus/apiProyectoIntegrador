@@ -4,12 +4,11 @@ import com.example.torneosdeportivosuniversitarios.application.port.in.Autentica
 import com.example.torneosdeportivosuniversitarios.application.port.out.PasswordEncoderPort;
 import com.example.torneosdeportivosuniversitarios.application.port.out.TokenProviderPort;
 import com.example.torneosdeportivosuniversitarios.application.port.out.UsuarioRepositoryPort;
-import com.example.torneosdeportivosuniversitarios.domain.exception.RecursoNoEncontradoException;
-import com.example.torneosdeportivosuniversitarios.domain.exception.ReglaNegocioException;
 import com.example.torneosdeportivosuniversitarios.domain.model.Usuario;
 import com.example.torneosdeportivosuniversitarios.domain.model.enums.EstadoUsuario;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.NoSuchElementException;
 
 @Service
 @Transactional(readOnly = true)
@@ -30,14 +29,14 @@ public class AutenticarUsuarioService implements AutenticarUsuarioUseCase {
     @Override
     public String autenticar(String username, String password) {
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new ReglaNegocioException("Credenciales incorrectas."));
+                .orElseThrow(() -> new IllegalStateException("Credenciales incorrectas."));
 
         if (usuario.getEstado() != EstadoUsuario.ACTIVO) {
-            throw new ReglaNegocioException("La cuenta de usuario se encuentra bloqueada o inactiva.");
+            throw new IllegalStateException("La cuenta de usuario se encuentra bloqueada o inactiva.");
         }
 
         if (!passwordEncoder.matches(password, usuario.getPassword())) {
-            throw new ReglaNegocioException("Credenciales incorrectas.");
+            throw new IllegalStateException("Credenciales incorrectas.");
         }
 
         return tokenProvider.generarToken(usuario);
@@ -46,6 +45,6 @@ public class AutenticarUsuarioService implements AutenticarUsuarioUseCase {
     @Override
     public Usuario obtenerUsuarioPorUsername(String username) {
         return usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado: " + username));
+                .orElseThrow(() -> new NoSuchElementException("Usuario no encontrado: " + username));
     }
 }

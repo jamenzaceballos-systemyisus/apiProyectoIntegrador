@@ -1,6 +1,5 @@
 package com.example.torneosdeportivosuniversitarios.domain.service;
 
-import com.example.torneosdeportivosuniversitarios.domain.exception.ReglaNegocioException;
 import com.example.torneosdeportivosuniversitarios.domain.model.Torneo;
 import com.example.torneosdeportivosuniversitarios.domain.model.enums.EstadoTorneo;
 import org.junit.jupiter.api.DisplayName;
@@ -44,7 +43,7 @@ class TorneoEstadoDomainServiceTest {
     @DisplayName("Dominio: Valida que fechaFin no sea anterior a fechaInicio")
     void testValidarRangoFechasInvalido() {
         LocalDate hoy = LocalDate.now();
-        assertThrows(ReglaNegocioException.class,
+        assertThrows(IllegalStateException.class,
                 () -> domainService.validarRangoFechas(hoy, hoy.minusDays(1)));
     }
 }

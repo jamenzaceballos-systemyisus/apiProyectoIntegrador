@@ -6,6 +6,7 @@ import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.res
 import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.dto.InscripcionResponseDTO;
 import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.mapper.InscripcionRestMapper;
 import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.support.ApiResponseSupport;
+import com.example.torneosdeportivosuniversitarios.infrastructure.adapter.in.rest.support.AuthenticatedUserSupport;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -21,22 +22,25 @@ public class InscripcionController {
     private final InscribirJugadorUseCase inscribirJugadorUseCase;
     private final InscripcionRestMapper inscripcionRestMapper;
     private final ApiResponseSupport apiResponseSupport;
+    private final AuthenticatedUserSupport authenticatedUserSupport;
 
     public InscripcionController(InscribirJugadorUseCase inscribirJugadorUseCase,
                                  InscripcionRestMapper inscripcionRestMapper,
-                                 ApiResponseSupport apiResponseSupport) {
+                                 ApiResponseSupport apiResponseSupport,
+                                 AuthenticatedUserSupport authenticatedUserSupport) {
         this.inscribirJugadorUseCase = inscribirJugadorUseCase;
         this.inscripcionRestMapper = inscripcionRestMapper;
         this.apiResponseSupport = apiResponseSupport;
+        this.authenticatedUserSupport = authenticatedUserSupport;
     }
 
     @PostMapping
     public ResponseEntity<InscripcionResponseDTO> inscribir(@Valid @RequestBody InscripcionRequestDTO request) {
-        InscripcionJugador inscripcion = inscribirJugadorUseCase.inscribir(
-                request.getIdJugador(),
-                request.getIdTorneo(),
-                request.getDorsal()
-        );
+        // ADMIN inscribe a cualquier jugador; ESTUDIANTE solo al jugador vinculado a su cuenta
+        InscripcionJugador inscripcion = authenticatedUserSupport.hasAuthority("ROLE_ADMIN")
+                ? inscribirJugadorUseCase.inscribir(request.getIdJugador(), request.getIdTorneo(), request.getDorsal())
+                : inscribirJugadorUseCase.inscribirComoUsuario(request.getIdJugador(), request.getIdTorneo(),
+                        request.getDorsal(), authenticatedUserSupport.getCurrentUsername());
         return apiResponseSupport.created(inscripcionRestMapper.toResponse(inscripcion));
     }
 

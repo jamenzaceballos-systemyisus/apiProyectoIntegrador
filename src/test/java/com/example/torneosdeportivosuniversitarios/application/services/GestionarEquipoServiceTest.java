@@ -4,6 +4,7 @@ import com.example.torneosdeportivosuniversitarios.application.port.out.EquipoRe
 import com.example.torneosdeportivosuniversitarios.application.port.out.JugadorRepositoryPort;
 import com.example.torneosdeportivosuniversitarios.application.port.out.PartidoRepositoryPort;
 import com.example.torneosdeportivosuniversitarios.domain.model.Equipo;
+import com.example.torneosdeportivosuniversitarios.domain.model.Jugador;
 import com.example.torneosdeportivosuniversitarios.domain.model.enums.EstadoEquipo;
 import com.example.torneosdeportivosuniversitarios.domain.model.enums.EstadoJugador;
 import org.junit.jupiter.api.DisplayName;
@@ -13,9 +14,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -92,5 +95,36 @@ class GestionarEquipoServiceTest {
         Equipo resultado = equipoService.obtenerPorId(idEquipo);
 
         assertEquals(7, resultado.getCantidadIntegrantes());
+    }
+
+    @Test
+    @DisplayName("Eliminar equipo con jugadores registrados responde error de negocio (no 500)")
+    void testEliminarEquipoConJugadoresLanzaReglaNegocio() {
+        Long idEquipo = 3L;
+        Equipo equipo = Equipo.builder().idEquipo(idEquipo).estado(EstadoEquipo.ACTIVO).build();
+
+        when(equipoRepository.findById(idEquipo)).thenReturn(Optional.of(equipo));
+        when(partidoRepository.existsPlayedMatchesByEquipoId(idEquipo)).thenReturn(false);
+        when(jugadorRepository.findByEquipoId(idEquipo)).thenReturn(List.of(Jugador.builder().idJugador(1L).build()));
+
+        assertThrows(IllegalStateException.class, () -> equipoService.eliminarOInactivar(idEquipo));
+
+        verify(equipoRepository, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("Eliminar equipo con partidos programados responde error de negocio (no 500)")
+    void testEliminarEquipoConPartidosProgramadosLanzaReglaNegocio() {
+        Long idEquipo = 4L;
+        Equipo equipo = Equipo.builder().idEquipo(idEquipo).estado(EstadoEquipo.ACTIVO).build();
+
+        when(equipoRepository.findById(idEquipo)).thenReturn(Optional.of(equipo));
+        when(partidoRepository.existsPlayedMatchesByEquipoId(idEquipo)).thenReturn(false);
+        when(jugadorRepository.findByEquipoId(idEquipo)).thenReturn(List.of());
+        when(partidoRepository.existsMatchesByEquipoId(idEquipo)).thenReturn(true);
+
+        assertThrows(IllegalStateException.class, () -> equipoService.eliminarOInactivar(idEquipo));
+
+        verify(equipoRepository, never()).deleteById(any());
     }
 }
