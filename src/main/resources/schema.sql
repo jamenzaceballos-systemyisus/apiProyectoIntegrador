@@ -1,14 +1,3 @@
--- =========================================================
--- PROYECTO INTEGRADOR - PROGRAMACIÓN V
--- Sistema de Gestión de Torneos Deportivos Universitarios
--- Base de Datos PostgreSQL
--- =========================================================
-
--- =========================================================
--- Módulo de Seguridad - Sistema de Torneos Deportivos
--- PostgreSQL (sin tipos ENUM; validación de estados en código)
--- =========================================================
-
 CREATE TABLE IF NOT EXISTS rol (
     id_rol BIGSERIAL PRIMARY KEY,
     nombre VARCHAR(30) NOT NULL UNIQUE,
@@ -34,9 +23,6 @@ INSERT INTO rol (nombre, descripcion) VALUES
 ('ROLE_ESTUDIANTE', 'Estudiante/jugador')
 ON CONFLICT (nombre) DO NOTHING;
 
--- =========================================================
--- Módulo de Negocio - Sistema de Torneos Deportivos
--- =========================================================
 
 CREATE TABLE IF NOT EXISTS equipo (
     id_equipo BIGSERIAL PRIMARY KEY,

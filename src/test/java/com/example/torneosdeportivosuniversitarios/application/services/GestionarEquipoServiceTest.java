@@ -23,7 +23,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GestionarEquipoServiceTest {
-
     @Mock
     private EquipoRepositoryPort equipoRepository;
 
@@ -52,7 +51,6 @@ class GestionarEquipoServiceTest {
 
         equipoService.eliminarOInactivar(idEquipo);
 
-        // Se verifica que NO se haya llamado a deleteById y sí a save con estado INACTIVO
         verify(equipoRepository, never()).deleteById(idEquipo);
         verify(equipoRepository, times(1)).save(equipo);
         assertEquals(EstadoEquipo.INACTIVO, equipo.getEstado());

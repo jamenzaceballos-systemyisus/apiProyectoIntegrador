@@ -10,12 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class RabbitMQEventConsumer {
-
     private static final Logger log = LoggerFactory.getLogger(RabbitMQEventConsumer.class);
 
-    /**
-     * Consumidor de eventos de resultados de partidos.
-     */
     @RabbitListener(queues = RabbitMQConfig.QUEUE_PARTIDOS)
     public void consumirResultadoPartido(ResultadoPartidoEvent event) {
         log.info("Mensaje recibido en cola '{}': resultado partido ID {} (torneo ID {}), marcador {} - {}",
@@ -26,9 +22,6 @@ public class RabbitMQEventConsumer {
                 event.getMarcadorVisitante());
     }
 
-    /**
-     * Consumidor de eventos de inscripción de jugadores en torneos.
-     */
     @RabbitListener(queues = RabbitMQConfig.QUEUE_INSCRIPCIONES)
     public void consumirInscripcionJugador(InscripcionJugadorEvent event) {
         log.info("Mensaje recibido en cola '{}': inscripción ID {} (jugador ID {}, torneo ID {}, dorsal #{})",
@@ -39,9 +32,6 @@ public class RabbitMQEventConsumer {
                 event.getDorsal());
     }
 
-    /**
-     * Consumidor general de auditoría para todos los eventos del sistema de torneos.
-     */
     @RabbitListener(queues = RabbitMQConfig.QUEUE_AUDITORIA)
     public void consumirAuditoria(Object event) {
         log.info("Evento auditado en cola '{}': {}",

@@ -43,7 +43,7 @@ src/main/java/com/example/torneosdeportivosuniversitarios/
 
 ## Tareas programadas (Cron)
 
-Definidas en [TorneoCronJobAdapter.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/adapter/in/scheduler/TorneoCronJobAdapter.java) y configurables desde [application.yaml](file:///src/main/resources/application.yaml):
+Definidas en [TorneoCronJobAdapter.java](src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/adapter/in/scheduler/TorneoCronJobAdapter.java) y configurables desde [application.yaml](src/main/resources/application.yaml):
 
 - **Inicio automático:** pasa torneos `PLANIFICADO` a `EN_CURSO` cuando llega `fecha_inicio`.
 - **Cierre automático:** pasa torneos `EN_CURSO` a `FINALIZADO` cuando vence `fecha_fin`.
@@ -51,7 +51,7 @@ Definidas en [TorneoCronJobAdapter.java](file:///src/main/java/com/example/torne
 
 ## Colas AMQP (RabbitMQ)
 
-Configurado en [RabbitMQConfig.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/RabbitMQConfig.java):
+Configurado en [RabbitMQConfig.java](src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/RabbitMQConfig.java):
 
 - **Exchange:** `torneos.exchange` (`TopicExchange`)
 - **Colas:**
@@ -61,7 +61,7 @@ Configurado en [RabbitMQConfig.java](file:///src/main/java/com/example/torneosde
 
 ## Caché con Redis
 
-Configurado en [RedisConfig.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/RedisConfig.java) con TTL de 10 minutos y serialización JSON para:
+Configurado en [RedisConfig.java](src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/RedisConfig.java) con TTL de 10 minutos y serialización JSON para:
 
 - `tablaPosiciones` (se invalida al registrar resultados o modificar torneos)
 - `torneos` (consulta por ID)
@@ -74,7 +74,7 @@ Configurado en [RedisConfig.java](file:///src/main/java/com/example/torneosdepor
 - **`ROLE_ADMIN`:** gestión de roles, torneos, equipos, jugadores, programación de partidos y automatizaciones.
 - **`ROLE_ARBITRO`:** registro de marcadores en `PUT /api/partidos/{id}/registrar-resultado`.
 - **`ROLE_ESTUDIANTE`:** registro, consulta de torneos/tablas, creación de **su propio** jugador (queda vinculado a su cuenta; solo uno) e inscripción **de ese jugador** en torneos.
-- Usuario inicial creado en [DataInitializer.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/DataInitializer.java): `admin` / `admin123`.
+- Usuario inicial creado en [DataInitializer.java](src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/DataInitializer.java): `admin` / `admin123`.
 
 ## Ejecución local
 
@@ -86,7 +86,7 @@ Requisitos: Java 17, Redis en `localhost:6379` y RabbitMQ en `localhost:5672` (o
 
 - **Puerto:** `9098`
 - **Swagger UI:** `http://localhost:9098/swagger-ui.html`
-- **Script SQL:** [schema.sql](file:///src/main/resources/schema.sql)
+- **Script SQL:** [schema.sql](src/main/resources/schema.sql)
 
 Pruebas unitarias:
 

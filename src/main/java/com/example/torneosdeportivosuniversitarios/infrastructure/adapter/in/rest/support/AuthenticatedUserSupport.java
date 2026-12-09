@@ -9,12 +9,8 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Utilidad de soporte para obtener información del usuario autenticado en el contexto de seguridad REST.
- */
 @Component
 public class AuthenticatedUserSupport {
-
     public String getCurrentUsername() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {

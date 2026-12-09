@@ -17,7 +17,6 @@ import java.io.IOException;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-
     private final JwtTokenProvider tokenProvider;
     private final UserDetailsService userDetailsService;
 
@@ -53,7 +52,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String bearerToken = request.getHeader("Authorization");
         if (StringUtils.hasText(bearerToken)) {
             String token = bearerToken.trim();
-            // Soporta si viene "Bearer ", "Bearer Bearer ", o solo el token
             while (token.toLowerCase().startsWith("bearer ")) {
                 token = token.substring(7).trim();
             }

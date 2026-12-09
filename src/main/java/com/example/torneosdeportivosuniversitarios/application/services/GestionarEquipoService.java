@@ -18,7 +18,6 @@ import java.util.NoSuchElementException;
 @Service
 @Transactional
 public class GestionarEquipoService implements GestionarEquipoUseCase {
-
     private final EquipoRepositoryPort equipoRepository;
     private final JugadorRepositoryPort jugadorRepository;
     private final PartidoRepositoryPort partidoRepository;
@@ -94,7 +93,6 @@ public class GestionarEquipoService implements GestionarEquipoUseCase {
         boolean tienePartidosJugados = partidoRepository.existsPlayedMatchesByEquipoId(id);
 
         if (tienePartidosJugados) {
-            // Si ya jugó partidos, solo se permite inactivar el equipo
             equipo.setEstado(EstadoEquipo.INACTIVO);
             equipoRepository.save(equipo);
             return;

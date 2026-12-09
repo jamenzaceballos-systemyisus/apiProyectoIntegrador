@@ -18,7 +18,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/inscripciones")
 public class InscripcionController {
-
     private final InscribirJugadorUseCase inscribirJugadorUseCase;
     private final InscripcionRestMapper inscripcionRestMapper;
     private final ApiResponseSupport apiResponseSupport;
@@ -36,7 +35,6 @@ public class InscripcionController {
 
     @PostMapping
     public ResponseEntity<InscripcionResponseDTO> inscribir(@Valid @RequestBody InscripcionRequestDTO request) {
-        // ADMIN inscribe a cualquier jugador; ESTUDIANTE solo al jugador vinculado a su cuenta
         InscripcionJugador inscripcion = authenticatedUserSupport.hasAuthority("ROLE_ADMIN")
                 ? inscribirJugadorUseCase.inscribir(request.getIdJugador(), request.getIdTorneo(), request.getDorsal())
                 : inscribirJugadorUseCase.inscribirComoUsuario(request.getIdJugador(), request.getIdTorneo(),

@@ -5,11 +5,7 @@ import com.example.torneosdeportivosuniversitarios.domain.model.enums.EstadoTorn
 
 import java.time.LocalDate;
 
-/**
- * Servicio de dominio puro para reglas de transición de estado y vigencia de torneos.
- */
 public class TorneoEstadoDomainService {
-
     public boolean debeIniciarAutomaticamente(Torneo torneo, LocalDate fechaReferencia) {
         if (torneo == null || fechaReferencia == null) {
             return false;

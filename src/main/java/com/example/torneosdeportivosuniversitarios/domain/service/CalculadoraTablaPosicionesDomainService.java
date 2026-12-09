@@ -10,12 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/**
- * Servicio de dominio puro responsable del cálculo de la tabla de posiciones
- * a partir de partidos jugados (victoria = 3 pts, empate = 1 pt, derrota = 0 pts).
- */
 public class CalculadoraTablaPosicionesDomainService {
-
     public List<TablaPosicionesItem> calcular(List<Partido> partidosJugados, Function<Long, String> nombreEquipoResolver) {
         Map<Long, TablaPosicionesItem> tablaMap = new HashMap<>();
 

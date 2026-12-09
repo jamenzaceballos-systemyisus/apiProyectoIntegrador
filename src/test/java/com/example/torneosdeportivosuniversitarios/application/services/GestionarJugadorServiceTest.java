@@ -26,7 +26,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GestionarJugadorServiceTest {
-
     @Mock
     private JugadorRepositoryPort jugadorRepository;
 
@@ -62,7 +61,6 @@ class GestionarJugadorServiceTest {
 
         when(equipoRepository.findById(idEquipo)).thenReturn(Optional.of(equipo));
         when(jugadorRepository.existsByCedula("99887766")).thenReturn(false);
-        // Supongamos que ya hay 5 jugadores activos
         when(jugadorRepository.countByEquipoIdAndEstado(idEquipo, EstadoJugador.ACTIVO)).thenReturn(5L);
 
         assertThrows(CupoExcedidoException.class, () -> jugadorService.crear(nuevoJugador));

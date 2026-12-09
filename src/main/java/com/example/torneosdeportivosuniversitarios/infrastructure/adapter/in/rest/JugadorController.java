@@ -20,7 +20,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/jugadores")
 public class JugadorController {
-
     private final GestionarJugadorUseCase gestionarJugadorUseCase;
     private final JugadorRestMapper jugadorRestMapper;
     private final InscripcionRestMapper inscripcionRestMapper;
@@ -42,7 +41,6 @@ public class JugadorController {
     @PostMapping
     public ResponseEntity<JugadorResponseDTO> crear(@Valid @RequestBody JugadorRequestDTO request) {
         Jugador jugador = jugadorRestMapper.toDomain(request);
-        // ADMIN crea cualquier jugador; ESTUDIANTE crea su propio jugador y queda vinculado a su cuenta
         Jugador creado = authenticatedUserSupport.hasAuthority("ROLE_ADMIN")
                 ? gestionarJugadorUseCase.crear(jugador)
                 : gestionarJugadorUseCase.crearParaUsuario(jugador, authenticatedUserSupport.getCurrentUsername());

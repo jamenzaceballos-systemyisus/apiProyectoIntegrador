@@ -29,7 +29,6 @@ import java.util.NoSuchElementException;
 @Service
 @Transactional
 public class InscribirJugadorService implements InscribirJugadorUseCase {
-
     private final InscripcionRepositoryPort inscripcionRepository;
     private final JugadorRepositoryPort jugadorRepository;
     private final TorneoRepositoryPort torneoRepository;
@@ -86,19 +85,16 @@ public class InscribirJugadorService implements InscribirJugadorUseCase {
             throw new TorneoNoDisponibleException("No es posible inscribir jugadores en un torneo finalizado.");
         }
 
-        // Evitar inscripción duplicada en el mismo torneo
         if (inscripcionRepository.existsByJugadorIdAndTorneoId(idJugador, idTorneo)) {
             throw new InscripcionDuplicadaException("El jugador ya se encuentra inscrito en este torneo.");
         }
 
-        // Validar que el equipo no exceda su cupo máximo en este torneo
         long inscritosEquipo = inscripcionRepository.countInscritosByEquipoAndTorneo(jugador.getIdEquipo(), idTorneo);
         if (inscritosEquipo >= equipo.getCupoMaximoJugadores()) {
             throw new CupoExcedidoException("El equipo '" + equipo.getNombre() +
                     "' ha alcanzado su cupo máximo de " + equipo.getCupoMaximoJugadores() + " jugadores inscritos en este torneo.");
         }
 
-        // El dorsal debe ser único dentro del mismo equipo y torneo
         if (dorsal == null || dorsal <= 0) {
             throw new IllegalStateException("El número de dorsal debe ser un entero positivo.");
         }
@@ -118,16 +114,13 @@ public class InscribirJugadorService implements InscribirJugadorUseCase {
 
         InscripcionJugador guardada = inscripcionRepository.save(inscripcion);
 
-        // Publicar evento asíncrono en RabbitMQ
-        if (eventPublisher != null) {
-            eventPublisher.publicarInscripcionRealizada(InscripcionJugadorEvent.builder()
-                    .idInscripcion(guardada.getIdInscripcion())
-                    .idJugador(guardada.getIdJugador())
-                    .idTorneo(guardada.getIdTorneo())
-                    .dorsal(guardada.getDorsal())
-                    .fechaInscripcion(guardada.getFechaInscripcion())
-                    .build());
-        }
+        eventPublisher.publicarInscripcionRealizada(InscripcionJugadorEvent.builder()
+                .idInscripcion(guardada.getIdInscripcion())
+                .idJugador(guardada.getIdJugador())
+                .idTorneo(guardada.getIdTorneo())
+                .dorsal(guardada.getDorsal())
+                .fechaInscripcion(guardada.getFechaInscripcion())
+                .build());
 
         return guardada;
     }

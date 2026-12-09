@@ -14,13 +14,11 @@ import java.time.LocalDateTime;
 
 @Configuration
 public class DataInitializer {
-
     @Bean
     public CommandLineRunner initDatabase(RolRepositoryPort rolRepository,
                                           UsuarioRepositoryPort usuarioRepository,
                                           PasswordEncoderPort passwordEncoder) {
         return args -> {
-            // Inicializar Roles base si no existen
             Rol adminRol = rolRepository.findByNombre("ROLE_ADMIN").orElseGet(() ->
                     rolRepository.save(Rol.builder()
                             .nombre("ROLE_ADMIN")
@@ -42,7 +40,6 @@ public class DataInitializer {
                             .build())
             );
 
-            // Crear o actualizar usuario ADMIN inicial por defecto
             Usuario admin = usuarioRepository.findByUsername("admin").orElse(null);
             if (admin == null) {
                 admin = Usuario.builder()

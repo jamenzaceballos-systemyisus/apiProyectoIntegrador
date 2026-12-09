@@ -21,7 +21,6 @@ import java.util.NoSuchElementException;
 @Service
 @Transactional
 public class GestionarJugadorService implements GestionarJugadorUseCase {
-
     private final JugadorRepositoryPort jugadorRepository;
     private final EquipoRepositoryPort equipoRepository;
     private final InscripcionRepositoryPort inscripcionRepository;
@@ -50,7 +49,6 @@ public class GestionarJugadorService implements GestionarJugadorUseCase {
             throw new IllegalStateException("Ya existe un jugador registrado con la cédula " + jugador.getCedula());
         }
 
-        // Validar cupo máximo de jugadores activos del equipo
         long totalActivos = jugadorRepository.countByEquipoIdAndEstado(equipo.getIdEquipo(), EstadoJugador.ACTIVO);
         if (totalActivos >= equipo.getCupoMaximoJugadores()) {
             throw new CupoExcedidoException("El equipo '" + equipo.getNombre() +
@@ -98,7 +96,6 @@ public class GestionarJugadorService implements GestionarJugadorUseCase {
             throw new IllegalStateException("La cédula " + jugadorActualizado.getCedula() + " ya está registrada por otro jugador.");
         }
 
-        // Si cambia de equipo, validar el cupo del nuevo equipo
         if (!jugador.getIdEquipo().equals(jugadorActualizado.getIdEquipo())) {
             Equipo nuevoEquipo = equipoRepository.findById(jugadorActualizado.getIdEquipo())
                     .orElseThrow(() -> new NoSuchElementException("Equipo con id " + jugadorActualizado.getIdEquipo() + " no encontrado."));

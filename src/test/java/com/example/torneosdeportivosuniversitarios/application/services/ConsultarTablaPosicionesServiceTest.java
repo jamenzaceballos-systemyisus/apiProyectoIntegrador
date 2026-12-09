@@ -22,7 +22,6 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ConsultarTablaPosicionesServiceTest {
-
     @Mock
     private TorneoRepositoryPort torneoRepository;
 
@@ -46,7 +45,6 @@ class ConsultarTablaPosicionesServiceTest {
         when(equipoRepository.findById(2L)).thenReturn(Optional.of(Equipo.builder().idEquipo(2L).nombre("Medicina").build()));
         when(equipoRepository.findById(3L)).thenReturn(Optional.of(Equipo.builder().idEquipo(3L).nombre("Derecho").build()));
 
-        // Partido 1: Ingeniería (1) 2 - 1 Medicina (2) -> Ing gana 3pts, Med 0pts
         Partido p1 = Partido.builder()
                 .idPartido(10L)
                 .idTorneo(idTorneo)
@@ -57,7 +55,6 @@ class ConsultarTablaPosicionesServiceTest {
                 .estado(EstadoPartido.JUGADO)
                 .build();
 
-        // Partido 2: Medicina (2) 1 - 1 Derecho (3) -> Med 1pt, Der 1pt
         Partido p2 = Partido.builder()
                 .idPartido(11L)
                 .idTorneo(idTorneo)
@@ -75,7 +72,6 @@ class ConsultarTablaPosicionesServiceTest {
 
         assertEquals(3, tabla.size());
 
-        // 1er lugar: Ingeniería (3 pts, 1 PJ, 1 PG, GF=2, GC=1, Dif=+1)
         TablaPosicionesItem primero = tabla.get(0);
         assertEquals("Ingeniería", primero.getNombreEquipo());
         assertEquals(3, primero.getPuntos());
@@ -83,9 +79,6 @@ class ConsultarTablaPosicionesServiceTest {
         assertEquals(1, primero.getPartidosGanados());
         assertEquals(1, primero.getDiferenciaGoles());
 
-        // 2do y 3er lugar tienen 1 punto cada uno.
-        // Medicina tiene Dif = -1 (GF=2, GC=3)
-        // Derecho tiene Dif = 0 (GF=1, GC=1) -> Derecho debe estar segundo por mejor diferencia de goles!
         TablaPosicionesItem segundo = tabla.get(1);
         assertEquals("Derecho", segundo.getNombreEquipo());
         assertEquals(1, segundo.getPuntos());

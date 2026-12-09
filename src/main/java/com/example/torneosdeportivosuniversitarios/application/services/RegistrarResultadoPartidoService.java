@@ -24,7 +24,6 @@ import java.util.NoSuchElementException;
 @Service
 @Transactional
 public class RegistrarResultadoPartidoService implements RegistrarResultadoPartidoUseCase {
-
     private final PartidoRepositoryPort partidoRepository;
     private final TorneoRepositoryPort torneoRepository;
     private final EquipoRepositoryPort equipoRepository;
@@ -88,7 +87,6 @@ public class RegistrarResultadoPartidoService implements RegistrarResultadoParti
         Torneo torneo = torneoRepository.findById(partido.getIdTorneo())
                 .orElseThrow(() -> new NoSuchElementException("Torneo con id " + partido.getIdTorneo() + " no encontrado."));
 
-        // Solo se permite registrar resultados cuando el torneo está EN_CURSO
         if (torneo.getEstado() != EstadoTorneo.EN_CURSO) {
             throw new TorneoNoDisponibleException("No se puede registrar el resultado porque el torneo está en estado '" +
                     torneo.getEstado() + "'. Debe estar EN_CURSO.");
@@ -104,18 +102,15 @@ public class RegistrarResultadoPartidoService implements RegistrarResultadoParti
 
         Partido guardado = partidoRepository.save(partido);
 
-        // Publicar evento asíncrono en RabbitMQ
-        if (eventPublisher != null) {
-            eventPublisher.publicarResultadoRegistrado(ResultadoPartidoEvent.builder()
-                    .idPartido(guardado.getIdPartido())
-                    .idTorneo(guardado.getIdTorneo())
-                    .idEquipoLocal(guardado.getIdEquipoLocal())
-                    .idEquipoVisitante(guardado.getIdEquipoVisitante())
-                    .marcadorLocal(guardado.getMarcadorLocal())
-                    .marcadorVisitante(guardado.getMarcadorVisitante())
-                    .fechaRegistro(LocalDateTime.now())
-                    .build());
-        }
+        eventPublisher.publicarResultadoRegistrado(ResultadoPartidoEvent.builder()
+                .idPartido(guardado.getIdPartido())
+                .idTorneo(guardado.getIdTorneo())
+                .idEquipoLocal(guardado.getIdEquipoLocal())
+                .idEquipoVisitante(guardado.getIdEquipoVisitante())
+                .marcadorLocal(guardado.getMarcadorLocal())
+                .marcadorVisitante(guardado.getMarcadorVisitante())
+                .fechaRegistro(LocalDateTime.now())
+                .build());
 
         return guardado;
     }
