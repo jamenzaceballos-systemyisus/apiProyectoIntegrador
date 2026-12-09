@@ -23,6 +23,12 @@ spring:
       simple:
         auto-startup: ${RABBITMQ_AUTO_STARTUP:true}
         missing-queues-fatal: false
+  cache:
+    type: redis
+  data:
+    redis:
+      host: localhost
+      port: 6379
 
 app:
   jwt:
@@ -34,4 +40,4 @@ app:
     cache-cleanup-cron: "0 0 2 * * ?"
 
 server:
-  port: 9090
+  port: 9098

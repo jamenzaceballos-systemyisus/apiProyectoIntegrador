@@ -7,7 +7,7 @@ Este proyecto implementa una API RESTful empresarial para la administración com
 
 1. **Arquitectura Hexagonal Completa (Ports & Adapters)**
 2. **Requerimientos Funcionales Finalizados (7 Módulos y 12 Reglas de Negocio)**
-3. **Uso de Caché en Memoria (`@EnableCaching` con Spring Cache)**
+3. **Uso de Caché con Redis (`@EnableCaching` + Spring Data Redis)**
 4. **Implementación de Jobs y CronServices (`@EnableScheduling` con tareas programadas)**
 5. **Seguridad con JWT para el manejo de usuarios y roles (RBAC)**
 6. **Pruebas Unitarias exhaustivas (JUnit 5 + Mockito)**
@@ -109,7 +109,7 @@ src/main/java/com/uniajc/torneos/
     │   ├── PasswordEncoderAdapter.java
     │   └── SecurityConfig.java
     └── config/                           # Configuraciones de infraestructura
-        ├── CacheConfig.java              # Configuración de Spring Cache
+        ├── RedisConfig.java              # Configuración de caché con Redis
         ├── SchedulingConfig.java         # Habilitación de @EnableScheduling
         ├── RabbitMQConfig.java           # Exchange, Queues y Bindings AMQP
         ├── OpenApiConfig.java            # Swagger / OpenAPI
@@ -150,9 +150,9 @@ Estructurado de acuerdo a la arquitectura hexagonal en:
 
 ---
 
-## 🚀 3. Uso de Caché (`Spring Cache`)
+## 🚀 3. Uso de Caché con Redis (`Spring Cache + Redis`)
 
-Configurado en [CacheConfig.java](file:///src/main/java/com/uniajc/torneos/infrastructure/config/CacheConfig.java):
+Configurado en [RedisConfig.java](file:///src/main/java/com/example/torneosdeportivosuniversitarios/infrastructure/config/RedisConfig.java):
 * `@Cacheable(value = "tablaPosiciones", key = "#idTorneo")`: Almacena en memoria el cómputo de la tabla de posiciones.
 * `@CacheEvict(value = {"torneos", "tablaPosiciones"}, allEntries = true)`: Invalida y refresca automáticamente la caché ante cualquier nuevo resultado o modificación de torneos.
 
@@ -188,6 +188,6 @@ Ubicadas en `src/test/java`, cubren:
 
 ## 📦 7. Postman y Swagger
 
-* **Swagger UI:** `http://localhost:9090/swagger-ui.html`
+* **Swagger UI:** `http://localhost:9098/swagger-ui.html`
 * **Colección Postman:** [Torneos_Universitarios_API.postman_collection.json](file:///postman/collections/Torneos_Universitarios_API.postman_collection.json) con variables dinámicas de autenticación y ejemplos de todos los endpoints.
 * **Entorno Postman:** [Torneos_Local.postman_environment.json](file:///postman/environments/Torneos_Local.postman_environment.json).

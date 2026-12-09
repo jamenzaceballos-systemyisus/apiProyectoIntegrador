@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 public class RolRepositoryAdapter implements RolRepositoryPort {
@@ -33,7 +34,7 @@ public class RolRepositoryAdapter implements RolRepositoryPort {
     public List<Rol> findAll() {
         return rolJpaRepository.findAll().stream()
                 .map(RolPersistenceMapper::toDomain)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     @Override
